@@ -155,6 +155,7 @@ public class MarketDataServiceImpl implements MarketDataService {
     }
 
     @Override
+    @Cacheable(value = CacheConfig.COMPANY_NEWS, key = "#symbol.toUpperCase()")
     public List<Map<String, String>> getCompanyNews(String symbol) {
         log.debug("Fetching live company news for symbol: {}", symbol);
 

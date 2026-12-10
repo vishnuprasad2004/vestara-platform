@@ -6,7 +6,6 @@ import com.vestara.tradingtournamentplatform.dto.response.HoldingDTO;
 import com.vestara.tradingtournamentplatform.dto.response.PortfolioDTO;
 import com.vestara.tradingtournamentplatform.dto.response.TournamentDTO;
 import com.vestara.tradingtournamentplatform.exception.ExternalServiceException;
-import com.vestara.tradingtournamentplatform.repository.HoldingRepository;
 import com.vestara.tradingtournamentplatform.security.UserPrincipal;
 import com.vestara.tradingtournamentplatform.service.AiAssistantService;
 import com.vestara.tradingtournamentplatform.service.PortfolioService;
@@ -16,7 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -28,7 +26,7 @@ public class AiAssistantServiceImpl implements AiAssistantService {
     private final TournamentService tournamentService;
     private final MarketTools marketTools;
 
-    String systemPrompt = """
+    private static final String systemPrompt = """
         You are a trading coach inside a paper trading tournament. 
         Answer helpfully and concisely in max 3 sentences. 
         Give specific actionable advice. No financial disclaimers - this is a game.
@@ -73,7 +71,9 @@ public class AiAssistantServiceImpl implements AiAssistantService {
         sb.append("=== PLAYER CONTEXT ===\n")
                 .append("Player: ").append(portfolio.getDisplayName()).append("\n")
                 .append("Tournament: ").append(portfolio.getTournamentName()).append("\n")
-                .append("Allowed Symbols: ").append(String.join(", ", tournament.getAllowedSymbols()))
+                .append("Allowed Symbols: ").append(tournament.getAllowedSymbols() != null
+                        ? String.join(", ", tournament.getAllowedSymbols())
+                        : "No restrictions")
                 .append("Ends: ").append(tournament.getEndDate()).append("\n")
                 .append("Cash available: $").append(portfolio.getCashBalance()).append("\n")
                 .append("Total portfolio value: $").append(portfolio.getTotalPortfolioValue()).append("\n")

@@ -18,6 +18,7 @@ public class CacheConfig {
     public static final String STOCK_SEARCH   = "stockSearch";
     public static final String STOCK_HISTORY  = "stockHistory";
     public static final String LEADERBOARD    = "leaderboard";
+    public static final String COMPANY_NEWS   = "companyNews";
 
     @Bean
     public CacheManager cacheManager() {
@@ -35,6 +36,9 @@ public class CacheConfig {
 
         manager.registerCustomCache(LEADERBOARD,
                 buildCache(30, TimeUnit.SECONDS, 100));
+
+        manager.registerCustomCache(COMPANY_NEWS,
+                buildCache(1, TimeUnit.HOURS, 50));
 
         return manager;
     }
